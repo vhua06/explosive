@@ -1,0 +1,62 @@
+graph TD
+    subgraph "用戶端 (Client)"
+        direction LR
+        User(User)
+        Browser["Web Browser"]
+        User --> Browser
+    end
+
+    subgraph "網頁伺服器 (Web Server / Proxy)"
+        Nginx["Nginx (Reverse Proxy)"]
+    end
+
+    subgraph "應用程式容器 (Docker / Docker Compose)"
+        direction TB
+        
+        subgraph "前端 (Frontend)"
+            direction LR
+            FE["Vue.js 3 + Vite"]
+            Bootstrap["Bootstrap 5"]
+            Plotly["Plotly.js (Visualization)"]
+            FE --> Bootstrap
+            FE --> Plotly
+        end
+
+        subgraph "後端 (Backend)"
+            direction TB
+            FastAPI["FastAPI (Python 3.10) / Uvicorn"]
+            Processing["Data Processing (Pandas, NumPy)"]
+            Files["File Processing (Excel, pyzipper)"]
+            FastAPI --> Processing
+            FastAPI --> Files
+        end
+
+        subgraph "資料庫 (Databases)"
+            direction TB
+            MongoDB["MongoDB (Primary Data)"]
+            SQLServer["SQL Server (Config/Reference Data)"]
+        end
+    end
+
+    %% 流程連接
+    Browser --> Nginx
+    Nginx -- "/api" --> FastAPI
+    Nginx -- "/" --> FE
+    FE -- "API Calls" --> FastAPI
+    FastAPI --> MongoDB
+    FastAPI --> SQLServer
+
+    %% 樣式定義
+    classDef default fill:#f9f9f9,stroke:#333,stroke-width:1.5px,border-radius:8px,font-family:Inter
+    classDef fe fill:#e6ffed,stroke:#006400,stroke-width:1.5px,border-radius:8px
+    classDef be fill:#fff0e6,stroke:#d95f00,stroke-width:1.5px,border-radius:8px
+    classDef db fill:#e6f7ff,stroke:#0056b3,stroke-width:1.5px,border-radius:8px
+    classDef proxy fill:#f0e6ff,stroke:#5500b3,stroke-width:1.5px
+
+    %% 樣式套用
+    class User default
+    class Browser default
+    class Nginx proxy
+    class FE,Bootstrap,Plotly fe
+    class FastAPI,Processing,Files be
+    class MongoDB,SQLServer db
